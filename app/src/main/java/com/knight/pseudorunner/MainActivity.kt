@@ -49,6 +49,7 @@ class MainActivity : AppCompatActivity() {
         webView = WebView(this).apply {
             setBackgroundColor(Color.parseColor("#121212"))
             settings.javaScriptEnabled = true
+            settings.textZoom = 100
             settings.domStorageEnabled = true
             settings.allowFileAccess = true
             settings.useWideViewPort = true
