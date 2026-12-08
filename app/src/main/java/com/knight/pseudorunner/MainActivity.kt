@@ -2,7 +2,9 @@ package com.knight.pseudorunner
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
@@ -103,6 +105,40 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun setBarColors(statusHex: String, navHex: String) {
             runOnUiThread { applySystemBarColors(statusHex, navHex) }
+        }
+
+        @JavascriptInterface
+        fun setAppIcon(useMaterialYou: Boolean) {
+            runOnUiThread {
+                try {
+                    val pm = applicationContext.packageManager
+                    val defaultComp = ComponentName(packageName, "$packageName.LauncherDefault")
+                    val youComp = ComponentName(packageName, "$packageName.LauncherMaterialYou")
+                    val enableComp = if (useMaterialYou) youComp else defaultComp
+                    val disableComp = if (useMaterialYou) defaultComp else youComp
+
+                    val state = pm.getComponentEnabledSetting(enableComp)
+                    val alreadyActive = if (useMaterialYou) {
+                        state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                    } else {
+                        state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED ||
+                            state == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+                    }
+
+                    if (!alreadyActive) {
+                        pm.setComponentEnabledSetting(
+                            enableComp,
+                            PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                            PackageManager.DONT_KILL_APP
+                        )
+                        pm.setComponentEnabledSetting(
+                            disableComp,
+                            PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                            PackageManager.DONT_KILL_APP
+                        )
+                    }
+                } catch (_: Exception) {}
+            }
         }
 
         @JavascriptInterface

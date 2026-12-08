@@ -25,10 +25,16 @@ jobs:
         run: |
           pip install pillow
           python3 - << 'PYEOF'
-          from PIL import Image, ImageDraw, ImageFilter
+          from PIL import Image
           import os
 
           src = Image.open("app/src/main/res/mipmap-xxxhdpi/ic_launcher.png").convert("RGBA")
+
+          # Create Material You tinted fallback icon (#1D1B20 bg, #D0BCFF symbols)
+          you_src = Image.new("RGBA", src.size, (29, 27, 32, 255))
+          r, g, b, a = src.split()
+          tint_fg = Image.new("RGBA", src.size, (208, 188, 255, 255))
+          you_src = Image.composite(tint_fg, you_src, r)
 
           for folder, size in [("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 512)]:
               d = f"app/src/main/res/mipmap-{folder}"
@@ -36,27 +42,38 @@ jobs:
               resized = src.resize((size, size), Image.Resampling.LANCZOS)
               resized.save(f"{d}/ic_launcher.png")
               resized.save(f"{d}/ic_launcher_round.png")
+              you_res = you_src.resize((size, size), Image.Resampling.LANCZOS)
+              you_res.save(f"{d}/ic_launcher_you.png")
+              you_res.save(f"{d}/ic_launcher_you_round.png")
 
           os.makedirs("app/src/main/res/drawable", exist_ok=True)
           os.makedirs("app/src/main/res/mipmap-anydpi-v26", exist_ok=True)
 
-          bg = Image.new("RGB", (432, 432), (0, 0, 0))
-          bg.save("app/src/main/res/drawable/ic_launcher_bg.png")
-
+          Image.new("RGB", (432, 432), (0, 0, 0)).save("app/src/main/res/drawable/ic_launcher_bg.png")
           fg = Image.new("RGBA", (432, 432), (0, 0, 0, 0))
-          inner = src.resize((304, 304), Image.Resampling.LANCZOS)
-          fg.paste(inner, (64, 64))
+          fg.paste(src.resize((304, 304), Image.Resampling.LANCZOS), (64, 64))
           fg.save("app/src/main/res/drawable/ic_launcher_fg.png")
 
-          adaptive_xml = """<?xml version="1.0" encoding="utf-8"?>
+          default_xml = '''<?xml version="1.0" encoding="utf-8"?>
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
               <background android:drawable="@drawable/ic_launcher_bg"/>
               <foreground android:drawable="@drawable/ic_launcher_fg"/>
-          </adaptive-icon>
-          """
+              <monochrome android:drawable="@drawable/ic_launcher_mono"/>
+          </adaptive-icon>'''
+
+          you_xml = '''<?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@drawable/ic_launcher_you_bg"/>
+              <foreground android:drawable="@drawable/ic_launcher_you_fg"/>
+              <monochrome android:drawable="@drawable/ic_launcher_mono"/>
+          </adaptive-icon>'''
+
           for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
               with open(f"app/src/main/res/mipmap-anydpi-v26/{name}", "w") as f:
-                  f.write(adaptive_xml.strip() + "\n")
+                  f.write(default_xml.strip() + "\n")
+          for name in ("ic_launcher_you.xml", "ic_launcher_you_round.xml"):
+              with open(f"app/src/main/res/mipmap-anydpi-v26/{name}", "w") as f:
+                  f.write(you_xml.strip() + "\n")
           PYEOF
 
       - name: Decode Signing Keystore
