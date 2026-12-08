@@ -40,16 +40,12 @@ jobs:
           os.makedirs("app/src/main/res/drawable", exist_ok=True)
           os.makedirs("app/src/main/res/mipmap-anydpi-v26", exist_ok=True)
 
-          edge_strip = src.crop((0, 0, 4, src.height)).resize((432, 432), Image.Resampling.BILINEAR)
-          edge_strip.convert("RGB").save("app/src/main/res/drawable/ic_launcher_bg.png")
+          bg = Image.new("RGB", (432, 432), (0, 0, 0))
+          bg.save("app/src/main/res/drawable/ic_launcher_bg.png")
 
           fg = Image.new("RGBA", (432, 432), (0, 0, 0, 0))
-          inner = src.resize((300, 300), Image.Resampling.LANCZOS)
-          mask = Image.new("L", (300, 300), 0)
-          draw = ImageDraw.Draw(mask)
-          draw.rectangle([16, 16, 284, 284], fill=255)
-          mask = mask.filter(ImageFilter.GaussianBlur(10))
-          fg.paste(inner, (66, 66), mask)
+          inner = src.resize((304, 304), Image.Resampling.LANCZOS)
+          fg.paste(inner, (64, 64))
           fg.save("app/src/main/res/drawable/ic_launcher_fg.png")
 
           adaptive_xml = """<?xml version="1.0" encoding="utf-8"?>
