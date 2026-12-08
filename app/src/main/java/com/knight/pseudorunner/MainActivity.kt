@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.webkit.*
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -90,6 +91,16 @@ class MainActivity : AppCompatActivity() {
 
         setContentView(webView)
         webView.loadUrl("file:///android_asset/index.html")
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                webView.evaluateJavascript("(function(){return window.closeMobileDrawers ? window.closeMobileDrawers() : false;})()") { res ->
+                    if (res != "true") {
+                        if (webView.canGoBack()) webView.goBack() else finish()
+                    }
+                }
+            }
+        })
     }
 
     private fun applySystemBarColors(statusHex: String, navHex: String) {
