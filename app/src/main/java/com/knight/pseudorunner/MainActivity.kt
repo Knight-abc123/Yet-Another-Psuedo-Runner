@@ -1,0 +1,137 @@
+package com.knight.pseudorunner
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Intent
+import android.graphics.Color
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.webkit.*
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import org.json.JSONObject
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var webView: WebView
+    private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private var pendingSaveContent: String = ""
+
+    private val importLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val uris = if (result.resultCode == Activity.RESULT_OK && result.data?.data != null) {
+            arrayOf(result.data!!.data!!)
+        } else null
+        filePathCallback?.onReceiveValue(uris)
+        filePathCallback = null
+    }
+
+    private val exportLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            result.data?.data?.let { uri ->
+                contentResolver.openOutputStream(uri)?.use { out ->
+                    out.write(pendingSaveContent.toByteArray(Charsets.UTF_8))
+                }
+            }
+        }
+        pendingSaveContent = ""
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        applySystemBarColors("#18181b", "#18181b")
+
+        webView = WebView(this).apply {
+            setBackgroundColor(Color.parseColor("#121212"))
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.allowFileAccess = true
+            settings.useWideViewPort = true
+            settings.loadWithOverviewMode = true
+
+            addJavascriptInterface(AndroidBridge(), "AndroidApp")
+
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                    val url = request?.url?.toString() ?: return false
+                    if (url.startsWith("file://")) return false
+                    return try {
+                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                        true
+                    } catch (_: Exception) {
+                        false
+                    }
+                }
+            }
+
+            webChromeClient = object : WebChromeClient() {
+                override fun onShowFileChooser(
+                    webView: WebView?,
+                    filePathCallback: ValueCallback<Array<Uri>>?,
+                    fileChooserParams: FileChooserParams?
+                ): Boolean {
+                    this@MainActivity.filePathCallback?.onReceiveValue(null)
+                    this@MainActivity.filePathCallback = filePathCallback
+                    val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "*/*"
+                    }
+                    importLauncher.launch(Intent.createChooser(intent, "Import Pseudocode"))
+                    return true
+                }
+            }
+        }
+
+        setContentView(webView)
+        webView.loadUrl("file:///android_asset/index.html")
+    }
+
+    private fun applySystemBarColors(statusHex: String, navHex: String) {
+        try {
+            window.statusBarColor = Color.parseColor(statusHex)
+            window.navigationBarColor = Color.parseColor(navHex)
+            val controller = WindowCompat.getInsetsController(window, window.decorView)
+            controller.isAppearanceLightStatusBars = false
+            controller.isAppearanceLightNavigationBars = false
+        } catch (_: Exception) {}
+    }
+
+    inner class AndroidBridge {
+        @JavascriptInterface
+        fun setBarColors(statusHex: String, navHex: String) {
+            runOnUiThread { applySystemBarColors(statusHex, navHex) }
+        }
+
+        @JavascriptInterface
+        fun saveFile(content: String, fileName: String, mimeType: String) {
+            pendingSaveContent = content
+            val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = mimeType
+                putExtra(Intent.EXTRA_TITLE, fileName)
+            }
+            runOnUiThread { exportLauncher.launch(intent) }
+        }
+
+        @JavascriptInterface
+        fun getMaterialYouColors(): String {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return "{}"
+            fun hex(id: Int): String = String.format("#%06X", 0xFFFFFF and ContextCompat.getColor(this@MainActivity, id))
+            return JSONObject().apply {
+                put("bgDark", hex(android.R.color.system_neutral1_900))
+                put("bgPanel", hex(android.R.color.system_neutral1_800))
+                put("bgCard", hex(android.R.color.system_neutral2_800))
+                put("border", hex(android.R.color.system_neutral2_700))
+                put("borderFocus", hex(android.R.color.system_accent1_200))
+                put("text", hex(android.R.color.system_neutral1_50))
+                put("textMuted", hex(android.R.color.system_neutral2_200))
+                put("primary", hex(android.R.color.system_accent1_700))
+                put("primaryHover", hex(android.R.color.system_accent1_600))
+                put("accent", hex(android.R.color.system_accent1_200))
+            }.toString()
+        }
+    }
+}
