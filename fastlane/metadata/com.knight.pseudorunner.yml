@@ -1,0 +1,24 @@
+Categories:
+  - Development
+License: MIT
+AuthorName: Knight-abc123
+SourceCode: https://github.com/Knight-abc123/Yet-Another-Psuedo-Runner
+IssueTracker: https://github.com/Knight-abc123/Yet-Another-Psuedo-Runner/issues
+
+AutoName: Pseudo IDE
+
+RepoType: git
+Repo: https://github.com/Knight-abc123/Yet-Another-Psuedo-Runner.git
+
+Builds:
+  - versionName: '1.0.13'
+    versionCode: 13
+    commit: v1.0.13
+    subdir: app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version v%v
+UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$
+CurrentVersion: '1.0.13'
+CurrentVersionCode: 13
