@@ -1,0 +1,12 @@
+Pseudo IDE (Yet Another Pseudo Runner) is a lightweight, 100% offline Android editor and runner for pseudocode.
+
+Features:
+- Write, edit, and run pseudocode directly on your Android device
+- Works completely offline with bundled fonts
+- Zero ads, zero trackers, and zero telemetry
+- Clean interface built for students and quick algorithm practice
+- Python translator
+- Manual typing vs drag-and-drop blocks for beginners
+- Catalog with all the code and their definitions
+
+iOS: PWA (Progressive Web App)

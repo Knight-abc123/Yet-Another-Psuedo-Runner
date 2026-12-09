@@ -1,0 +1,3 @@
+- Prepare release metadata for F-Droid
+- Disable Google dependency metadata block in APK
+- Use fixed versionCode and versionName for reproducible builds

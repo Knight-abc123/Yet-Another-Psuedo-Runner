@@ -8,14 +8,18 @@ android {
     compileSdk = 34
 
     val ksPath = System.getenv("KEYSTORE_FILE")
-    val buildNum = System.getenv("BUILD_NUMBER")?.toIntOrNull() ?: 1
 
     defaultConfig {
         applicationId = "com.knight.pseudorunner"
         minSdk = 26
         targetSdk = 34
-        versionCode = buildNum
-        versionName = "1.0.$buildNum"
+        versionCode = 9        // Bump this literal integer before each release tag
+        versionName = "1.0.9"  // Must match your release tag (e.g., v1.0.9)
+    }
+
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     if (!ksPath.isNullOrEmpty() && file(ksPath).exists()) {
