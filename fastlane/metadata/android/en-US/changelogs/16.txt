@@ -1,0 +1,3 @@
+- Prepare release metadata for F-Droid
+- Commit launcher icons and Gradle wrapper config
+- Align versionCode and versionName with release tag
