@@ -13,8 +13,8 @@ android {
         applicationId = "com.knight.pseudorunner"
         minSdk = 26
         targetSdk = 34
-        versionCode 20= 19        // Bump this literal integer before each release tag
-        versionName = "1.0.20"  // Must match your release tag (e.g., v1.0.9)
+        versionCode = 21        // Bump this literal integer before each release tag
+        versionName = "1.0.21"  // Must match your release tag (e.g., v1.0.9)
     }
 
     dependenciesInfo {
