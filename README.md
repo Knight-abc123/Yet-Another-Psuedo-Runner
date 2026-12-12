@@ -25,7 +25,7 @@ Download the latest APK directly from [GitHub Releases](https://github.com/Knigh
 
 ## Flowchart
 
-By Dimo from https://Dimo-EG.com/flowlab/
+By Dimo from https://Dimo-EG.com/flowlab
 
 ## License
 This project is licensed under the [MIT License](LICENSE).
