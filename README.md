@@ -23,5 +23,9 @@ Download the latest APK directly from [GitHub Releases](https://github.com/Knigh
 * **Native System Bars:** Status bar and navigation bar colors automatically match the active theme.
 * **Native Import & Export:** Load and save `.txt` and `.md` pseudocode files using Android's system file picker.
 
+## Flowchart
+
+By Dimo from https://Dimo-EG.com/flowlab/
+
 ## License
 This project is licensed under the [MIT License](LICENSE).
