@@ -2,8 +2,8 @@
 
 Native offline Android app wrapper for the Cambridge Pseudocode Runner.
 
-🌐 **Web Version:** [https://pseudo.503305404.xyz](https://pseudo.503305404.xyz)  
-📥 **Install Page (Android & iOS):** [https://503305404.xyz/pseudo/install](https://503305404.xyz/pseudo/install)
+🌐 **Web Version:** [https://pseudo.FaresFares.org](https://pseudo.FaresFares.org)  
+📥 **Install Page (Android & iOS):** [https://FaresFares.org/pseudo/install](https://FaresFares.org/pseudo/install)
 
 ---
 
